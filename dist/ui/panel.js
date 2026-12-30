@@ -22,7 +22,15 @@ function field(p, obj, k, label, type = "text", cb = refresh) {
   let r = el("label", p, label),
     sel = Array.isArray(type),
     e = el(sel ? "select" : "input", r);
-  if (sel) for (let s of type) el("option", e, s);
+  if (sel)
+    for (let s of type) {
+      let o = el(
+        "option",
+        e,
+        s.startsWith?.("https:") ? new URL(s).hostname.replace("www.", "") : s,
+      );
+      o.value = s;
+    }
   else e.type = type;
   let prop = type === "checkbox" ? "checked" : "value";
   e[prop] = obj[k] ?? "";
@@ -59,6 +67,8 @@ function bookmark() {
 }
 function panel(k) {
   page = k;
+  side.dataset.page = k;
+  side.scrollTop = 0;
   side.hidden = false;
   side.style.width = "";
   side.replaceChildren();
@@ -100,6 +110,7 @@ function panel(k) {
       );
     f("seconds", "Секунды", "Seconds", "checkbox");
     f("bg", "Фон", "Wallpaper", [
+      "Mist",
       "Silk",
       "Live",
       "Gradient",
@@ -147,19 +158,15 @@ function panel(k) {
     cfg.items.forEach((w) => b("Pencil", w.text || w.kind, () => inspector(w)));
   }
   if (k === "settings") {
-    f("en", "English", "English", "checkbox", () => {
-      chromeUI();
-      renderTabs();
-      refresh();
-      panel(k);
-    });
+    sub("Appearance");
     f("theme", "Тема", "Theme", Object.keys(themes), () => {
       cfg.accent = null;
       document.startViewTransition
         ? document.startViewTransition(refresh)
         : refresh();
     });
-    f("accent", "Акцент", "Accent", "color");
+    const accentInput = f("accent", "Акцент", "Accent", "color");
+    accentInput.value = cfg.accent || themes[cfg.theme][2];
     range(side, cfg, "glass", L("Плотность стекла", "Glass tint"), 1, 35);
     range(side, cfg, "blur", L("Размытие", "Blur"), 0, 48);
     f("vertical", "Вкладки сбоку", "Vertical tabs", "checkbox");
@@ -203,12 +210,18 @@ function panel(k) {
         if (confirm(L("Удалить данные сайтов?", "Clear site data?")))
           send("clear");
       });
-    sub("window · 0.1.1 · © feath3red");
+    sub("window · 0.1.2 · © feath3red");
     b("ArrowUpRight", "GitHub Releases", () =>
       go("https://github.com/feath3red/window/releases/latest"),
     );
   }
   if (k === "menu") {
+    if (!inc)
+      b("House", "Welcome to window", () => {
+        hide();
+        send("home");
+        welcome();
+      });
     for (let [id, i] of Object.entries({
       bookmarks: "Star",
       notes: "NotebookPen",
@@ -310,7 +323,11 @@ function panel(k) {
             : cfg.marks;
       for (let x of arr
         .filter((v) =>
-          [v.title, v.url, v.time ? new Date(v.time).toLocaleString() : ""]
+          [
+            v.title,
+            v.url,
+            v.time ? new Date(v.time).toLocaleString("en-GB") : "",
+          ]
             .join(" ")
             .toLowerCase()
             .includes(input.value.toLowerCase()),
@@ -339,7 +356,9 @@ function panel(k) {
           el(
             "small",
             list,
-            new Date(x.time).toLocaleString() + " · " + new URL(x.url).hostname,
+            new Date(x.time).toLocaleString("en-GB") +
+              " · " +
+              new URL(x.url).hostname,
           );
       }
     }

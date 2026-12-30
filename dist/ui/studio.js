@@ -1,5 +1,5 @@
 const themes = {
-  "Obsidian Dark": ["#121215", "#f8f6f2", "#e8d5b7"],
+  "Obsidian Dark": ["#151618", "#f8f6f2", "#eeeeef"],
   "Warm Beige": ["#efe4d5", "#30251c", "#d5aa80"],
   "Mint Glass": ["#102420", "#eafff8", "#92ebca"],
   "Material Lavender": ["#211d30", "#f6f1ff", "#ccb6ff"],
@@ -25,7 +25,7 @@ function defaults() {
     theme: "Obsidian Dark",
     glass: 9,
     blur: 22,
-    bg: "Silk",
+    bg: "Mist",
     color: "#121212",
     motion: "Balanced",
     engine: "https://www.google.com/search?q=",
@@ -37,11 +37,11 @@ function defaults() {
     marks: [],
     layouts: [],
     items: [
-      widget("clock", 30, 19, 40, 17),
-      widget("date", 28, 37, 44, 5),
-      widget("search", 25, 47, 50, 9),
+      widget("clock", 30, 17, 40, 16),
+      widget("date", 28, 34, 44, 5),
+      widget("search", 26, 44, 48, 9),
       ...["YouTube", "GitHub", "Gmail", "Telegram"].map((s, i) => ({
-        ...widget("link", 33 + i * 9, 62, 7, 13, s),
+        ...widget("link", 33 + i * 9, 59, 7, 13, s),
         url: [
           "youtube.com",
           "github.com",
@@ -77,15 +77,20 @@ function wallpaper() {
   let c = $("canvas"),
     g = c.getContext("2d"),
     mode = cfg.bg;
+  $("main").classList.toggle("mist", mode === "Mist");
   $("#wall").style.backgroundImage =
-    mode === "Photo" && cfg.photo ? "url(" + cfg.photo + ")" : "none";
+    mode === "Mist"
+      ? "url(mist.jpg)"
+      : mode === "Photo" && cfg.photo
+        ? "url(" + cfg.photo + ")"
+        : "none";
   $("#wall").style.backgroundColor =
     mode === "Solid" ? cfg.color : "transparent";
   c.width = 1800;
   c.height = 1000;
   c.classList.toggle("unused", false);
   $("main").classList.toggle("live", mode === "Live");
-  if (["Solid", "Photo", "Minimal"].includes(mode)) return;
+  if (["Solid", "Photo", "Minimal", "Mist"].includes(mode)) return;
   let [bg, fg, a] = themes[cfg.theme];
   a = cfg.accent || a;
   for (let [x, y, r] of [

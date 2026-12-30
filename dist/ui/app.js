@@ -106,9 +106,13 @@ function go(q) {
 }
 function renderTabs() {
   let p = $("#tabs");
+  const previous = new Map(
+    [...p.children].map((d) => [d.dataset.tab, d.getBoundingClientRect()]),
+  );
   p.replaceChildren();
   for (let [i, t] of tabs.entries()) {
     let d = el("div", p, "", "tab" + (active.id === t.id ? " on" : ""));
+    d.dataset.tab = t.id;
     d.draggable = true;
     d.ondragstart = (e) => e.dataTransfer.setData("window/tab", t.id);
     d.ondragover = (e) => e.preventDefault();
@@ -134,13 +138,32 @@ function renderTabs() {
     };
     btn(d, "X", L("Закрыть", "Close"), (e) => {
       e.stopPropagation();
-      send("close", t.id);
+      const fx = motion(
+        d,
+        [{}, { opacity: 0, scale: 0.7, translate: "0 -8px" }],
+        145,
+      );
+      if (fx) fx.finished.then(() => send("close", t.id));
+      else send("close", t.id);
     });
+  }
+  for (let d of p.children) {
+    const old = previous.get(d.dataset.tab),
+      pos = d.getBoundingClientRect();
+    if (!old)
+      motion(d, [{ opacity: 0, scale: 0.82, translate: "0 6px" }, {}], 350);
+    else if (old.x !== pos.x || old.y !== pos.y)
+      motion(
+        d,
+        [{ translate: old.x - pos.x + "px " + (old.y - pos.y) + "px" }, {}],
+        310,
+      );
   }
   $("#wave").style.display = active.busy ? "block" : "none";
   if (document.activeElement !== addr) addr.value = active.url || "";
 }
 function chromeUI() {
+  $("#loc").replaceChildren(icon("Search"));
   for (let id of ["left", "right", "win", "add"]) $("#" + id).replaceChildren();
   let action = (k) => () => {
     hide();
@@ -207,14 +230,17 @@ function receive(d) {
   if ("start" in d) {
     inc = d.inc;
     cfg = Object.assign(defaults(), JSON.parse(d.start || "{}"));
+    cfg.en = true;
+    document.documentElement.lang = "en";
+    if (!cfg.welcome12 && cfg.bg === "Silk") cfg.bg = "Mist";
     apply();
     chromeUI();
     draw();
     if (cfg.brand)
       brandFont(cfg.brand).then(() => {
-        if (!cfg.seenInk && !inc) intro();
+        if (!cfg.welcome12 && !inc) intro();
       });
-    else if (!cfg.seenInk && !inc) intro();
+    else if (!cfg.welcome12 && !inc) intro();
     return;
   }
   if (d.tabs) {
@@ -229,6 +255,7 @@ function receive(d) {
       edit = false;
       hide();
       draw();
+      enterBoard();
     }
     $("main").hidden = !!active.url;
     statusLine();
@@ -403,9 +430,11 @@ function intro() {
   let button = btn(
     root,
     "",
-    L("Продолжить локально", "Continue locally"),
+    L("Продолжить локально", "Get started"),
     () => {
       cfg.seenInk = true;
+      if (!cfg.welcome12) welcome();
+      else enterBoard();
       save();
       root.remove();
     },
@@ -544,3 +573,45 @@ function fontSettings() {
     "panelbtn",
   );
 }
+
+function motion(node, frames, ms, delay = 0) {
+  if (
+    cfg.motion === "Lite" ||
+    matchMedia("(prefers-reduced-motion:reduce)").matches
+  )
+    return;
+  return node.animate(frames, {
+    duration: ms * (cfg.motion === "Ultra Expressive" ? 1.3 : 1),
+    delay,
+    easing: "cubic-bezier(.19,1,.28,1)",
+    fill: "backwards",
+  });
+}
+function enterBoard() {
+  for (let [i, e] of [...board.children].entries())
+    motion(
+      e,
+      [{ opacity: 0, translate: "0 19px", scale: 0.94 }, {}],
+      550,
+      Math.min(12, i) * 47,
+    );
+}
+new MutationObserver(() => {
+  [...side.children].forEach((e, i) =>
+    e.style.setProperty("--order", Math.min(i, 8)),
+  );
+}).observe(side, { childList: true });
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("button");
+  if (b)
+    motion(
+      b,
+      [
+        { scale: 1 },
+        { scale: 0.9, offset: 0.21 },
+        { scale: 1.035, offset: 0.68 },
+        { scale: 1 },
+      ],
+      330,
+    );
+});

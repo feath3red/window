@@ -8,7 +8,7 @@ const pw = require("playwright");
     p = await b.newPage();
   p.on("console", (m) => console.log(m.text()));
   p.on("pageerror", console.log);
-  await p.goto("file://" + __dirname + "/dist/ui" + "/index.html");
+  await p.goto(require('url').pathToFileURL(__dirname+'/dist/ui/index.html').href);
   await p.evaluate(() => {
     document.querySelector("#intro")?.remove();
     receive({ tabs: [{ id: 1, title: "", url: "" }], id: 1, blocked: 0 });

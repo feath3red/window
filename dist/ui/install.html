@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>window setup</title>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self'"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #f6f7fa;
+      background: #131416;
+      font:
+        14px "Segoe UI",
+        system-ui,
+        sans-serif;
+      user-select: none;
+      overflow: hidden;
+    }
+    main {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 45% 55%;
+      border: 1px solid #ffffff24;
+      border-radius: 22px;
+      padding: 9px;
+    }
+    figure {
+      margin: 0;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      background: #212225;
+      display: grid;
+      place-items: center;
+    }
+    figure:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(transparent 65%, #0006),
+        url(mist.jpg) 27% center/cover;
+      animation: float 20s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+      to {
+        transform: scale(1.13) translateX(-3%);
+      }
+    }
+    figure b {
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      font-size: 39px;
+      font-weight: 600;
+      letter-spacing: -2.3px;
+      gap: 6px;
+      transform: translateY(-42px);
+    }
+    img {
+      width: 66px;
+      animation: appear 0.66s both;
+    }
+    small {
+      position: absolute;
+      bottom: 19px;
+      left: 22px;
+      color: #fffd;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    section {
+      padding: 0 40px 0 46px;
+      align-self: center;
+      animation: appear 0.6s both;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(7px);
+      }
+    }
+    h1 {
+      font-size: 36px;
+      font-weight: 550;
+      letter-spacing: -1.6px;
+      margin: 0 0 10px;
+    }
+    p {
+      color: #aaaeb5;
+      line-height: 1.55;
+      margin: 0;
+      min-height: 44px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      margin: 36px 0 22px;
+    }
+    input {
+      appearance: none;
+      width: 32px;
+      height: 19px;
+      border-radius: 16px;
+      background: #47494c;
+      margin: 0;
+      cursor: pointer;
+      padding: 3px;
+      transition: 0.3s;
+    }
+    input:after {
+      content: "";
+      display: block;
+      width: 13px;
+      height: 13px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    input:checked {
+      background: white;
+    }
+    input:checked:after {
+      background: #161619;
+      transform: translateX(13px);
+    }
+    button {
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+      border: none;
+      font: inherit;
+      transition: 0.24s;
+      border-radius: 30px;
+    }
+    #action {
+      width: 100%;
+      height: 50px;
+      background: #f6f6f7;
+      color: #151518;
+      font-weight: 600;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    #action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px #fff2;
+    }
+    #action:active {
+      transform: scale(0.97);
+    }
+    nav {
+      position: absolute;
+      top: 15px;
+      right: 17px;
+      display: flex;
+      gap: 4px;
+    }
+    nav button {
+      width: 32px;
+      height: 32px;
+      color: #b8babf;
+      font-size: 18px;
+    }
+    nav button:hover {
+      background: #fff2;
+    }
+    #bar {
+      height: 5px;
+      margin: 29px 0;
+      background: #fff2;
+      border-radius: 8px;
+    }
+    #fill {
+      width: 0;
+      height: 100%;
+      background: white;
+      border-radius: 8px;
+      transition: width 0.34s;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <main>
+    <figure>
+      <b><img src="logo.png" />window</b><small>0.1.2　 /　 Windows x64</small>
+    </figure>
+    <section>
+      <h1>Install window</h1>
+      <p>
+        Set up the browser for your Windows account. Your existing profile stays
+        in place.
+      </p>
+      <label
+        ><input id="shortcut" type="checkbox" checked />Create a desktop
+        shortcut</label
+      >
+      <div id="bar" hidden><div id="fill"></div></div>
+      <button id="action">
+        <span>Install</span
+        ><svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+    </section>
+  </main>
+  <nav>
+    <button title="Minimize" id="min">−</button
+    ><button title="Close" id="exit">×</button>
+  </nav>
+  <script>
+    const host = window.chrome?.webview,
+      send = (x) => host?.postMessage(x),
+      q = (x) => document.querySelector(x);
+    let ready = false;
+    q("main").onmousedown = (e) => {
+      if (!e.target.closest("button,label") && e.button === 0) send("drag");
+    };
+    q("#min").onclick = () => send("min");
+    q("#exit").onclick = () => send("exit");
+    q("#action").onclick = () => {
+      if (ready) return send("launch");
+      q("h1").textContent = "Installing…";
+      q("p").textContent = "Unpacking browser files";
+      q("label").hidden = q("#action").hidden = true;
+      q("#bar").hidden = false;
+      send(q("#shortcut").checked ? "shortcut" : "install");
+    };
+    host?.addEventListener("message", ({ data }) => {
+      if (Number.isFinite(+data)) {
+        q("#fill").style.width = data + "%";
+        q("p").textContent = "Unpacking browser files · " + data + "%";
+        return;
+      }
+      ready = data === "done" || data === "noShortcut";
+      q("#fill").style.width = ready ? "100%" : "0";
+      setTimeout(() => {
+        q("h1").textContent = ready ? "You’re all set" : "Setup paused";
+        q("p").textContent = ready
+          ? data === "noShortcut"
+            ? "Installed without a desktop shortcut."
+            : "Window is ready to open."
+          : "Close any open window browser sessions and check that the app folder is writable.";
+        q("label").hidden = ready;
+        q("#bar").hidden = true;
+        q("#action").hidden = false;
+        q("#action span").textContent = ready ? "Open window" : "Try again";
+        q("section").animate(
+          [{ opacity: 0, transform: "translateY(8px)" }, {}],
+          { duration: 380 },
+        );
+      }, 380);
+    });
+  </script>
+</html>

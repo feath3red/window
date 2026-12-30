@@ -1,35 +1,23 @@
 # window
 
-A Windows x64 browser experiment powered by the installed Microsoft Edge WebView2 runtime. Alpha 0.1.1 by feath3red.
+[Windows x64 installer · 0.1.2 alpha](https://github.com/feath3red/window/raw/main/window-Setup-x64.exe)
 
-[Скачать установщик Windows x64](https://github.com/feath3red/window/raw/main/window-Setup-x64.exe)
-## Запуск
+English desktop browser built around the installed Microsoft Edge WebView2 Evergreen Runtime and .NET Framework 4.8. The installer is unsigned. Close previous versions before updating. The installer uses a temporary WebView2 session and lets you choose whether to create a desktop shortcut. App files live in %LOCALAPPDATA%/WindowBrowser/App and profile data lives separately in Data. Updates keep the previous app directory as App-*. To uninstall, close window and remove the shortcut and app directories. Deleting Data also destroys your vault.
 
-Требуются Windows x64, .NET Framework 4.8 и [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Установщик без цифровой подписи. Каталог приложения — %LOCALAPPDATA%/WindowBrowser/App. Профиль хранится рядом в Data. Установщик создаёт ярлык на рабочем столе. Для ручного удаления закройте приложение, удалите ярлык и App. Удаление Data уничтожит профиль и сейф.
+## First launch
 
-## Стартовая страница
+Build For Motion and window are drawn stroke by stroke from Macintosh Skeletal Filled outlines. Select Get started, then choose your theme, tab placement and search engine. Replay the introduction from Settings or open Welcome to window from Tools. Settings accepts local display fonts up to 10 MB for headings and clocks. The handwriting follows fixed paths.
 
-Откройте «Настроить», закройте боковую панель и перемещайте элементы. Точка справа внизу меняет размер. Щелчок открывает свойства. Закрепление блокирует перемещение. Список слоёв позволяет выбрать даже полностью перекрытый объект. Сохраните именованный макет перед экспериментами. Кнопка «Готово» возвращает обычный режим.
+Choose Customize, close the panel and drag widgets. Resize with the lower right handle. Click to edit, pin or duplicate. Use Layers to access overlapping elements. Save named layouts before experimenting. Images are limited to 5 MB each and the entire serialized configuration to 30 million characters.
 
-В версии 0.1.1 надписи Build For Motion и window рисуются по траекториям пера в контурах Macintosh Skeletal Filled. Интро показывается один раз после обновления. В настройках можно повторить его и подключить локальный шрифт для часов и заголовков. Шрифт интерфейса не меняет траектории пера. Не загружайте шрифты или изображения из ненадёжных источников. До 5 МБ на картинку, до 10 МБ на шрифт, суммарный лимит настройки около 30 млн символов JSON, включая изображения и сохранённые макеты.
+Ctrl+T, Ctrl+W, Ctrl+L, Ctrl+K, Ctrl+D, Ctrl+H, Ctrl+J and Ctrl+Shift+N. The address bar accepts /history, /settings, /incognito and simple arithmetic. Open two pages and choose the second under Split View in Tools. The address bar refers to the left pane.
 
-Ctrl+T, Ctrl+W, Ctrl+L, Ctrl+K, Ctrl+D, Ctrl+H, Ctrl+J, Ctrl+Shift+N. Адресная строка принимает /history, /settings, /incognito и простые арифметические выражения. Для разделения экрана откройте два сайта и выберите второй в меню Split View. Строка адреса относится к левой странице.
+## Build
 
-## Архитектура и сборка
+Run ./build.ps1 in PowerShell with .NET SDK 8 and the .NET Framework 4.8 Developer Pack installed. The script downloads the WebView2 SDK from NuGet. Browser.cs hosts the shell, setup window and isolated site views. Setup.cs unpacks the setup runtime. dist/ui contains HTML, CSS, JS and assets. See lucide.txt for icon licensing.
 
-Вместо доставки отдельного Chromium используется системный WebView2. Размер установщика не отражает потребление RAM. Отдельная локальная оболочка, страницы создаются по требованию. При выгрузке спящей вкладки теряются данные форм и история переходов внутри вкладки. Сон можно отключить значением 0.
+## Alpha limitations
 
-- Browser.cs — WinForms, вкладки WebView2, маршрутизация команд, проверка GitHub Releases.
-- Setup.cs — установка для текущего пользователя.
-- dist/ui/app.js — панель навигации и вступительная анимация.
-- dist/ui/studio.js — виджеты, темы и обои.
-- dist/ui/panel.js — инструменты, настройки и локальный сейф.
-- dist/ui/icons.js — в том числе Lucide, лицензия в lucide.txt.
+Cross-compiled and UI tested in Chromium. Native Windows setup and WebView2 integration still need testing. Use test data only. The manual local vault uses AES-GCM and PBKDF2-SHA256 with no security audit, autofill or recovery. Do not store sensitive passwords, cards or CVV. Other profile settings and local history are unencrypted. Hibernation discards page state and in-page history. Set the unload interval to 0 to disable it.
 
-Для сборки установите .NET SDK 8 и .NET Framework 4.8 Developer Pack. Запустите ./build.ps1 из PowerShell. Тест интерфейса в Linux требует Node.js, playwright и @sparticuz/chromium. Запуск через node tests.cjs.
-
-## Ограничения альфы
-
-Проверены кросс-компиляция и отдельные сценарии интерфейса в Chromium. Установщик и нативные функции на Windows ещё не тестировались. Используйте тестовые данные. Сейф хранит записи вручную, AES-GCM и PBKDF2-SHA256, без аудита, автозаполнения или восстановления. Не вводите реальные данные карт, CVV или ценные пароли. Остальные параметры профиля и журнал хранятся открыто.
-
-Локальный профиль без облачной синхронизации. Приватный режим использует WebView2 InPrivate. Скачанные файлы остаются на диске. IP виден сайтам. Фильтр использует небольшой список доменов. Нет собственного DoH, VPN, защиты от отпечатков, магазина расширений или полноценной антифишинговой службы. Сайтовые разрешения отключены. Обновления проверяются через GitHub Releases, установка вручную.
+Private windows use InPrivate and do not conceal your IP. Downloads remain on disk. Tracker filtering uses a limited list. No cloud sync, VPN, custom DoH, fingerprint masking, extensions store or dedicated phishing protection. Site permissions are denied. Releases are checked via GitHub, with manual installation.

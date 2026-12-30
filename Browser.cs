@@ -149,9 +149,81 @@ class Browser:Form {
  if(tab!=current&&tab!=second&&minutes>0&&(DateTime.Now-tab.last).TotalMinutes>=minutes)Drop(tab);
  else if(eco&&tab!=current&&tab!=second)tab.v.CoreWebView2.TrySuspendAsync();
  }Sync();};timer.Start();FormClosed+=(o,n)=>timer.Dispose();
- if(!inc)host.NavigationCompleted+=async(o,n)=>{try{using(var h=new System.Net.Http.HttpClient()){h.DefaultRequestHeaders.UserAgent.ParseAdd("window/0.1.1");var release=json.Deserialize<Dictionary<string,object>>(await h.GetStringAsync("https://api.github.com/repos/feath3red/window/releases/latest"));if(Version.TryParse(release["tag_name"].ToString().TrimStart('v'),out var v)&&v>new Version(0,1,1))Send(new{update=v.ToString()});}}catch{}};
+ if(!inc)host.NavigationCompleted+=async(o,n)=>{try{using(var h=new System.Net.Http.HttpClient()){h.DefaultRequestHeaders.UserAgent.ParseAdd("window/0.1.2");var release=json.Deserialize<Dictionary<string,object>>(await h.GetStringAsync("https://api.github.com/repos/feath3red/window/releases/latest"));if(Version.TryParse(release["tag_name"].ToString().TrimStart('v'),out var v)&&v>new Version(0,1,2))Send(new{update=v.ToString()});}}catch{}};
  }catch(Exception ex){MessageBox.Show(ex.Message+"\nMicrosoft Edge WebView2 Runtime required");Close();}
  };
  }
- [STAThread]static void Main(){Application.EnableVisualStyles();var ctx=new ApplicationContext();var main=new Browser();Application.Idle+=(s,e)=>{if(Application.OpenForms.Count==0)ctx.ExitThread();};main.Show();Application.Run(ctx);}
+ [STAThread]static void Main(string[] args){Application.EnableVisualStyles();if(args.Length==1&&args[0]=="--setup"){Application.Run(new InstallWindow());return;}var ctx=new ApplicationContext();var main=new Browser();Application.Idle+=(s,e)=>{if(Application.OpenForms.Count==0)ctx.ExitThread();};main.Show();Application.Run(ctx);}
+}
+
+class InstallWindow:Form{
+ readonly WebView2 view=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Color.FromArgb(18,19,21)};
+ readonly string target=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WindowBrowser","App");
+ bool busy,done;
+ [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool ReleaseCapture();
+ [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr SendMessage(IntPtr h,int m,int w,int l);
+ public InstallWindow(){
+ Text="window setup";ClientSize=new Size(780,490);StartPosition=FormStartPosition.CenterScreen;
+ FormBorderStyle=FormBorderStyle.None;BackColor=view.DefaultBackgroundColor;
+ using(var shape=new System.Drawing.Drawing2D.GraphicsPath()){
+ shape.AddArc(0,0,44,44,180,90);shape.AddArc(736,0,44,44,270,90);shape.AddArc(736,446,44,44,0,90);shape.AddArc(0,446,44,44,90,90);shape.CloseFigure();Region=new Region(shape);}
+ Controls.Add(view);FormClosing+=(s,e)=>e.Cancel=busy;
+ Shown+=async(s,e)=>{
+ try{
+ await view.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null,Path.Combine(Application.StartupPath,"cache")));
+ var core=view.CoreWebView2;
+ core.Settings.AreDefaultContextMenusEnabled=false;core.Settings.AreDevToolsEnabled=false;core.Settings.IsZoomControlEnabled=false;core.Settings.AreBrowserAcceleratorKeysEnabled=false;
+ core.SetVirtualHostNameToFolderMapping("setup.invalid",Path.Combine(Application.StartupPath,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+ const string page="https://setup.invalid/install.html";
+ core.NavigationStarting+=(o,n)=>n.Cancel=n.Uri!=page;
+ core.NewWindowRequested+=(o,n)=>n.Handled=true;
+ core.WebMessageReceived+=async(o,n)=>{
+ if(n.Source!=page)return;
+ string command=n.TryGetWebMessageAsString();
+ if(command=="drag"){ReleaseCapture();SendMessage(Handle,161,2,0);return;}
+ if(busy)return;
+ if(command=="exit"){Close();return;}
+ if(command=="min"){WindowState=FormWindowState.Minimized;return;}
+ if(command=="launch"&&done){try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(target,"window.exe")){WorkingDirectory=target});Close();}catch{core.PostWebMessageAsString("launchError");}return;}
+ if(command!="install"&&command!="shortcut")return;
+ busy=true;
+ try{
+ var report=new Progress<int>(v=>{if(!done&&!IsDisposed)core.PostWebMessageAsString(v.ToString());});
+ await Task.Run(()=>Install(report));
+ done=true;
+ if(command=="shortcut")try{Shortcut();}catch{core.PostWebMessageAsString("noShortcut");return;}
+ core.PostWebMessageAsString("done");
+ }catch{core.PostWebMessageAsString("error");}finally{busy=false;}
+ };
+ core.Navigate(page);
+ }catch{MessageBox.Show("Setup requires the Microsoft Edge WebView2 Evergreen Runtime. Install it and reopen setup.","window");Close();}
+ };
+ }
+ void Install(IProgress<int> progress){
+ var stage=target+"-"+Guid.NewGuid().ToString("N");
+ var backup=stage+".old";
+ Directory.CreateDirectory(stage);
+ try{
+ using(var zip=new System.IO.Compression.ZipArchive(File.OpenRead(Path.Combine(Application.StartupPath,"payload.zip")))){
+ long size=zip.Entries.Sum(x=>x.Length),bytes=0;
+ foreach(var entry in zip.Entries){
+ if(entry.Name=="")continue;
+ string dest=Path.GetFullPath(Path.Combine(stage,entry.FullName));
+ if(!dest.StartsWith(stage+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException();
+ Directory.CreateDirectory(Path.GetDirectoryName(dest));
+ using(var input=entry.Open())using(var output=File.Create(dest))input.CopyTo(output);
+ bytes+=entry.Length;progress.Report((int)(bytes*98/size));
+ }}
+ if(Directory.Exists(target))Directory.Move(target,backup);
+ try{Directory.Move(stage,target);}catch{if(Directory.Exists(backup))Directory.Move(backup,target);throw;}
+ // Preserve the previous installation for rollback.
+ }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
+ }
+ void Shortcut(){
+ var shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+ object Call(object o,string n,System.Reflection.BindingFlags action,params object[] args)=>o.GetType().InvokeMember(n,action,null,o,args);
+ var link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"window.lnk"));
+ Call(link,"TargetPath",System.Reflection.BindingFlags.SetProperty,Path.Combine(target,"window.exe"));
+ Call(link,"Save",System.Reflection.BindingFlags.InvokeMethod);
+ }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <meta charset="utf-8" /><meta
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; connect-src 'none'"
@@ -8,7 +8,7 @@
   <body>
     <header>
       <section>
-        <b id="brand">window</b>
+        <b id="brand"><img src="logo.png" alt="window" /></b>
         <div id="tabs"></div>
         <div id="add"></div>
         <div id="drag"></div>
@@ -17,7 +17,10 @@
       <nav>
         <div id="left"></div>
         <div id="omni">
-          <input id="url" spellcheck="false" autocomplete="off" />
+          <span id="loc"></span>
+          <input id="url" spellcheck="false" autocomplete="off" /><kbd
+            >Ctrl L</kbd
+          >
         </div>
         <div id="right"></div>
       </nav>
@@ -38,6 +41,7 @@
     <script src="icons.js"></script>
     <script src="app.js"></script>
     <script src="studio.js"></script>
+    <script src="welcome.js"></script>
     <script src="panel.js"></script>
   </body>
 </html>
