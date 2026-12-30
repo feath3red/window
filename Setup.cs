@@ -16,7 +16,7 @@ class Setup:Form{
  FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
  var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WindowBrowser","App");
  Controls.Add(new Label{Text="window",Font=new Font("Segoe UI",34,FontStyle.Bold),Location=new Point(28,26),AutoSize=true});
- Controls.Add(new Label{Text="0.1.0   /   Windows x64   ·   WebView2\n\n"+dir,Location=new Point(36,112),Size=new Size(414,76)});
+ Controls.Add(new Label{Text="0.1.1   /   Windows x64   ·   WebView2\n\n"+dir,Location=new Point(36,112),Size=new Size(414,76)});
  var b=new Button{Text="Установить и открыть   →",BackColor=Color.FromArgb(232,213,183),ForeColor=Color.Black,FlatStyle=FlatStyle.Flat,Location=new Point(36,194),Size=new Size(405,52),Font=new Font("Segoe UI",12)};
  Controls.Add(b);
  b.Click+=(s,e)=>{

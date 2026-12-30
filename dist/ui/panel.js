@@ -203,7 +203,7 @@ function panel(k) {
         if (confirm(L("Удалить данные сайтов?", "Clear site data?")))
           send("clear");
       });
-    sub("window · 0.1.0 · © feath3red");
+    sub("window · 0.1.1 · © feath3red");
     b("ArrowUpRight", "GitHub Releases", () =>
       go("https://github.com/feath3red/window/releases/latest"),
     );

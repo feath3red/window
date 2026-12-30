@@ -149,7 +149,7 @@ class Browser:Form {
  if(tab!=current&&tab!=second&&minutes>0&&(DateTime.Now-tab.last).TotalMinutes>=minutes)Drop(tab);
  else if(eco&&tab!=current&&tab!=second)tab.v.CoreWebView2.TrySuspendAsync();
  }Sync();};timer.Start();FormClosed+=(o,n)=>timer.Dispose();
- if(!inc)host.NavigationCompleted+=async(o,n)=>{try{using(var h=new System.Net.Http.HttpClient()){h.DefaultRequestHeaders.UserAgent.ParseAdd("window/0.1.0");var release=json.Deserialize<Dictionary<string,object>>(await h.GetStringAsync("https://api.github.com/repos/feath3red/window/releases/latest"));if(Version.TryParse(release["tag_name"].ToString().TrimStart('v'),out var v)&&v>new Version(0,1,0))Send(new{update=v.ToString()});}}catch{}};
+ if(!inc)host.NavigationCompleted+=async(o,n)=>{try{using(var h=new System.Net.Http.HttpClient()){h.DefaultRequestHeaders.UserAgent.ParseAdd("window/0.1.1");var release=json.Deserialize<Dictionary<string,object>>(await h.GetStringAsync("https://api.github.com/repos/feath3red/window/releases/latest"));if(Version.TryParse(release["tag_name"].ToString().TrimStart('v'),out var v)&&v>new Version(0,1,1))Send(new{update=v.ToString()});}}catch{}};
  }catch(Exception ex){MessageBox.Show(ex.Message+"\nMicrosoft Edge WebView2 Runtime required");Close();}
  };
  }
